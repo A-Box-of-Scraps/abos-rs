@@ -6,6 +6,9 @@ on:
     branches:
       - main
 
+env:
+  MISE_HTTP_TIMEOUT: 300s
+
 permissions:
   contents: read
 
@@ -18,7 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - name: Check out repository
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -36,9 +40,28 @@ jobs:
             .
             lints
 
+      - name: Hash Dylint manifest inputs
+        id: dylint-inputs
+        run: |
+          digest=$(python3 scripts/dylint_cache_key.py)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Dylint driver and compiled lint libraries
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.dylint_drivers
+            target/dylint/libraries
+            lints/target/dylint/libraries
+          key: >-
+            dylint-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.dylint-inputs.outputs.digest
+            }}-${{ hashFiles('.cargo/config.toml', 'rust-toolchain.toml', 'lints/.cargo/config.toml',
+            'lints/rust-toolchain.toml', 'lints/Cargo.lock', 'lints/rules/Cargo.toml', 'lints/rules/src/**') }}
+
       - name: Install and cache mise tools
         uses: jdx/mise-action@v5
         with:
           cache: true
 
-      - run: mise run check
+      - name: Check
+        run: mise run check
