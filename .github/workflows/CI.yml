@@ -40,11 +40,20 @@ jobs:
             .
             lints
 
-      - name: Hash Dylint manifest inputs
+      - name: Install and cache mise tools
+        uses: jdx/mise-action@v5
+        with:
+          cache: true
+
+      - name: Hash Dylint build inputs
         id: dylint-inputs
+        env:
+          BUILD_HASH: >-
+            ${{ hashFiles('.cargo/config.toml', 'rust-toolchain.toml', 'lints/.cargo/config.toml',
+            'lints/rust-toolchain.toml', 'lints/Cargo.lock', 'lints/rules/Cargo.toml') }}
         run: |
           digest=$(python3 scripts/dylint_cache_key.py)
-          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "prefix=dylint-v2-${RUNNER_OS}-${RUNNER_ARCH}-${digest}-${BUILD_HASH}-" >> "$GITHUB_OUTPUT"
 
       - name: Cache Dylint driver and compiled lint libraries
         uses: actions/cache@v6
@@ -53,15 +62,8 @@ jobs:
             ~/.dylint_drivers
             target/dylint/libraries
             lints/target/dylint/libraries
-          key: >-
-            dylint-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.dylint-inputs.outputs.digest
-            }}-${{ hashFiles('.cargo/config.toml', 'rust-toolchain.toml', 'lints/.cargo/config.toml',
-            'lints/rust-toolchain.toml', 'lints/Cargo.lock', 'lints/rules/Cargo.toml', 'lints/rules/src/**') }}
-
-      - name: Install and cache mise tools
-        uses: jdx/mise-action@v5
-        with:
-          cache: true
+          key: ${{ steps.dylint-inputs.outputs.prefix }}${{ hashFiles('lints/rules/src/**') }}
+          restore-keys: ${{ steps.dylint-inputs.outputs.prefix }}
 
       - name: Check
         run: mise run check
