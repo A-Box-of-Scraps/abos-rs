@@ -12,7 +12,7 @@ use rustc_span::{Ident, Span};
 declare_lint! {
 	pub NO_MAGIC_NUMBERS,
 	Warn,
-	"a numeric literal other than zero or one in magnitude has no direct name"
+	"a numeric literal other than zero or one in magnitude has no direct name",
 }
 
 #[derive(Default)]

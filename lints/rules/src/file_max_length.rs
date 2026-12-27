@@ -10,7 +10,7 @@ use serde::Deserialize;
 declare_lint! {
 	pub FILE_MAX_LENGTH,
 	Warn,
-	"Rust source file exceeds the configured line limit"
+	"Rust source file exceeds the configured line limit",
 }
 
 #[derive(Clone, Copy, Deserialize)]

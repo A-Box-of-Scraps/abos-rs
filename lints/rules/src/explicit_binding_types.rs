@@ -17,7 +17,7 @@ use rustc_span::{Span, sym};
 declare_lint! {
 	pub EXPLICIT_BINDING_TYPES,
 	Warn,
-	"a simple binding has neither an explicit type nor an initializer that shows its type"
+	"a simple binding has neither an explicit type nor an initializer that shows its type",
 }
 
 struct Pass(MacroCalls);
@@ -39,7 +39,7 @@ fn incomplete(ty: &hir::Ty<'_>) -> bool {
 }
 
 fn shows_adt<'tcx>(cx: &LateContext<'tcx>, segment: &PathSegment<'tcx>, result: Ty<'tcx>) -> bool {
-	let ty::Adt(adt, args) = *result.kind() else {
+	let ty::Adt(adt, args) = result.kind() else {
 		return false;
 	};
 	match segment.res {

@@ -12,7 +12,7 @@ use crate::logical_operators::logical_operands;
 declare_lint! {
 	pub MAX_LOGICAL_OPERATORS,
 	Warn,
-	"boolean chain exceeds the configured logical operator limit"
+	"boolean chain exceeds the configured logical operator limit",
 }
 
 #[derive(Clone, Copy, Deserialize)]

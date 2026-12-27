@@ -23,7 +23,7 @@ use self::predicate::{Truth, evaluate, test_only};
 declare_lint! {
 	pub TESTS_OUTSIDE_SRC,
 	Warn,
-	"tests and test-only code inside the package's src directory"
+	"tests and test-only code inside the package's src directory",
 }
 
 // Pre-expansion can see inactive cfgs; only post-expansion can identify tests
@@ -174,7 +174,7 @@ impl EarlyLintPass for SourcePass {
 		{
 			return;
 		}
-		let Some(args) = MetaItemKind::list_from_tokens(call.args.tokens.clone()) else {
+		let Some(args) = MetaItemKind::list_from_tokens(&call.args.tokens) else {
 			return;
 		};
 		let [guard] = &args[..] else { return };
