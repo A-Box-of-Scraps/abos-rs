@@ -20,7 +20,7 @@ use source::{Collect, Source};
 declare_lint! {
 	pub NO_DUPLICATE_STRINGS,
 	Warn,
-	"repeated string literals should share a named constant"
+	"repeated string literals should share a named constant",
 }
 
 pub(super) fn register(store: &mut LintStore, config: Config) {

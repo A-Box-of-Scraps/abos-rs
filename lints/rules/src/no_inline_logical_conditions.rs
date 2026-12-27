@@ -14,7 +14,7 @@ use crate::logical_operators::logical_operands;
 declare_lint! {
 	pub NO_INLINE_LOGICAL_CONDITIONS,
 	Warn,
-	"inline logical operators obscure the intent of a control-flow condition"
+	"inline logical operators obscure the intent of a control-flow condition",
 }
 
 #[derive(Default)]
