@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "semanticCommits": "enabled",
+  "schedule": ["* * * * 1"],
+  "updateNotScheduled": false,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["* * * * 1"]
+  },
+  "packageRules": [
+    {
+      "description": "Use the cargo-nextest tags from the nextest monorepo",
+      "matchManagers": ["mise"],
+      "matchDepNames": ["cargo-nextest"],
+      "overridePackageName": "nextest-rs/nextest",
+      "extractVersion": "^cargo-nextest-(?<version>.+)$"
+    },
+    {
+      "matchPackageNames": ["trailofbits/dylint", "dylint_linting", "dylint_testing"],
+      "groupName": "Dylint tools and crates"
+    }
+  ],
+  "customManagers": [
+    {
+      "description": "Track both Dylint binaries because Renovate does not resolve mise tool aliases",
+      "customType": "regex",
+      "managerFilePatterns": ["/^mise\\.toml$/"],
+      "matchStrings": ["(?<depName>cargo-dylint|dylint-link) = \\{ version = \"(?<currentValue>[^\"]+)\""],
+      "packageNameTemplate": "trailofbits/dylint",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^dprint\\.json$/"],
+      "matchStrings": ["\"npm:(?<depName>@dprint/[a-z0-9-]+)@(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "npm"
+    }
+  ]
+}
