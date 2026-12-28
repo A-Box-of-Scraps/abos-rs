@@ -41,6 +41,11 @@ rust-toolchain.toml
 rustfmt.toml
 ```
 
+## Correctness by Construction
+
+Design types and APIs so that invalid states are unrepresentable and invalid operations are uncallable. Prefer
+compile-time guarantees over runtime checks whenever practical.
+
 ## Verification
 
 At least `mise run check` must pass to validate changes.
