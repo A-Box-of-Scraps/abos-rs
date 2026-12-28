@@ -54,7 +54,11 @@ rule. Use `-D` instead of `-W` to make violations errors, or replace `no_magic_n
 
 ## Dylint Lints
 
-Dylint lints documentation starts [HERE](rules/docs/README.md).
+Browse the [rule reference](rules/docs/README.md) for examples and configuration options.
+
+## Changelog
+
+All notable changes to this package are documented in the [HERE](CHANGELOG.md).
 
 ## License
 
