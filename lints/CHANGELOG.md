@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-28
+
 ### Added
 
 - Distribute prebuilt Dylint rules for Linux, macOS and Windows on x86_64 and ARM64, with a Python resolver that
