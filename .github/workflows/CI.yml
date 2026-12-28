@@ -15,6 +15,7 @@ on:
       - '.jscpd.json'
       - 'clippy.toml'
       - 'dprint.json'
+      - 'mise.lock'
       - 'mise.toml'
       - 'ruff.toml'
       - 'rustfmt.toml'

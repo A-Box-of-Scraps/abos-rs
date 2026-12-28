@@ -16,6 +16,7 @@ ruff = "0.17.8"
 uv = "0.14.0"
 
 [settings]
+lockfile = true
 task.output = "interleave"
 task.quiet = true
 
