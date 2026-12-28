@@ -4,24 +4,26 @@ A Box of Scraps's lint rules shared across projects.
 
 ## Installation
 
+Replace `lints-v0.0.0` in the examples with a tag from
+[GitHub Releases](https://github.com/A-Box-of-Scraps/abos-rs/releases).
+
 ### Prebuilt binaries (recommended)
 
-Choose a [lint release](https://github.com/A-Box-of-Scraps/abos-rs/releases) tagged `lints-vX.Y.Z`. Releases support
-x86_64 and ARM64 on Linux (GNU, built on Ubuntu 24.04), macOS and Windows (MSVC). The library must match the **host**
-running Rust, even when cross-compiling.
+Prebuilt binaries support x86_64 and ARM64 on Linux (GNU, built on Ubuntu 24.04), macOS and Windows (MSVC). The library
+must match the **host** running Rust, even when cross-compiling.
 
 Install `cargo-dylint` (tested with 6.7.0), Python 3.11 or newer (as `python`) and the authenticated GitHub CLI (`gh`).
-Use rustup to install the nightly listed in the release notes. For example, for `lints-v0.2.0`:
+Replace `nightly-YYYY-MM-DD` with the Rust toolchain listed in the same release's notes:
 
 ```sh
-rustup toolchain install nightly-2026-12-28 --profile minimal --component rustc-dev,llvm-tools-preview
+rustup toolchain install nightly-YYYY-MM-DD --profile minimal --component rustc-dev,llvm-tools-preview
 ```
 
 Add `.dylint/` to your workspace's `.gitignore` and merge these tasks into your root `mise.toml`:
 
 ```toml
 [vars]
-abos_lints = "lints-v0.2.0"
+abos_lints = "lints-v0.0.0"
 abos_dir = ".dylint/{{ vars.abos_lints }}"
 abos_script = "{{ vars.abos_dir }}/abos-lints.py"
 
@@ -70,7 +72,7 @@ Append the library to your workspace's root `Cargo.toml`:
 ```toml
 [workspace.metadata.dylint]
 libraries = [
-  { git = "https://github.com/A-Box-of-Scraps/abos-rs.git", pattern = "lints/rules", tag = "lints-v0.2.0" },
+  { git = "https://github.com/A-Box-of-Scraps/abos-rs.git", pattern = "lints/rules", tag = "lints-v0.0.0" },
 ]
 ```
 
