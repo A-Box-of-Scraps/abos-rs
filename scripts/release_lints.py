@@ -24,7 +24,7 @@ RUNNERS = {
 }
 
 
-def release_notes(changelog: str, version: str, date: str) -> tuple[str, str]:
+def release_notes(changelog: str, version: str, date: str, *, dry_run: bool = False) -> tuple[str, str]:
     number = r"(?:0|[1-9][0-9]*)"
     if not re.fullmatch(rf"{number}\.{number}\.{number}", version):
         raise ValueError(f"Expected a stable X.Y.Z version, got {version}")
@@ -32,11 +32,13 @@ def release_notes(changelog: str, version: str, date: str) -> tuple[str, str]:
     matches = list(re.finditer(r"^## \[Unreleased\]$", changelog, re.MULTILINE))
     if len(matches) != 1:
         raise ValueError(f"Expected exactly one {heading} heading")
-    if re.search(rf"^## \[{re.escape(version)}\](?:\s|$)", changelog, re.MULTILINE):
-        raise ValueError(f"Changelog already contains {version}")
 
     end = matches[0].end()
     notes = re.split(r"^## ", changelog[end:], maxsplit=1, flags=re.MULTILINE)[0].strip()
+    if dry_run:
+        return changelog, notes or "No unreleased changes."
+    if re.search(rf"^## \[{re.escape(version)}\](?:\s|$)", changelog, re.MULTILINE):
+        raise ValueError(f"Changelog already contains {version}")
     if not notes:
         raise ValueError("No unreleased changes")
     updated = changelog[:end] + f"\n\n## [{version}] - {date}" + changelog[end:]
@@ -46,16 +48,21 @@ def release_notes(changelog: str, version: str, date: str) -> tuple[str, str]:
 def prepare(plan: Path, version: str, nightly: str) -> None:
     date = datetime.now(UTC).date().isoformat()
     changelog = Path("lints/CHANGELOG.md").read_text(encoding="utf-8")
-    updated, notes = release_notes(changelog, version, date)
+    dry_run = os.environ.get("DRY_RUN") == "true"
+    tag = f"lints-v{version}"
+    if dry_run:
+        tag += f"-dry-run.{os.environ['GITHUB_RUN_ID']}"
+    updated, notes = release_notes(changelog, version, date, dry_run=dry_run)
     targets = "\n".join(f"- `{host}`" for host in RUNNERS)
     plan.mkdir()
-    _ = (plan / "CHANGELOG.md").write_text(updated, encoding="utf-8")
+    if not dry_run:
+        _ = (plan / "CHANGELOG.md").write_text(updated, encoding="utf-8")
     _ = (plan / "notes.md").write_text(f"{notes}\n\n### Rust toolchain: `{nightly}`\n\n{targets}\n", encoding="utf-8")
 
     matrix = [{"host": host, "runner": runner} for host, runner in RUNNERS.items()]
     tools = cast(dict[str, dict[str, str]], tomllib.loads(Path("mise.toml").read_text(encoding="utf-8"))["tools"])
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
-        print(f"tag=lints-v{version}", file=output)
+        print(f"tag={tag}", file=output)
         print(f"matrix={json.dumps(matrix)}", file=output)
         for tool in ("cargo-dylint", "dylint-link"):
             print(f"{tool}={tools[tool]['version']}", file=output)
@@ -103,7 +110,7 @@ def main() -> None:
     if sys.argv[1] == "prepare":
         prepare(directory / "plan", version, nightly)
     elif sys.argv[1] == "package":
-        package(directory / "libraries", directory / "assets", f"lints-v{version}", nightly)
+        package(directory / "libraries", directory / "assets", os.environ["TAG"], nightly)
     else:
         raise SystemExit("Expected prepare or package")
 

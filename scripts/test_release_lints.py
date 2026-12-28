@@ -1,7 +1,9 @@
 """Exercise release preparation and the generated consumer script without a network."""
 
 import io
+import os
 import runpy
+import subprocess
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -23,6 +25,13 @@ class ChangelogTests(unittest.TestCase):
         self.assertEqual(updated, start + "## [1.2.3] - 2026-12-30\n\n" + changes + history)
         self.assertEqual(notes, changes)
 
+    def test_dry_run_does_not_require_a_version_bump_or_changes(self) -> None:
+        for changes in ("", "- New rule"):
+            changelog = f"## [Unreleased]\n\n{changes}\n\n## [1.2.3] - 2026-01-01\n- Existing"
+            updated, notes = release_lints.release_notes(changelog, "1.2.3", "2026-12-30", dry_run=True)
+            self.assertEqual(updated, changelog)
+            self.assertEqual(notes, changes or "No unreleased changes.")
+
     def test_reject_invalid_sections(self) -> None:
         for changelog in (
             "## Changes",
@@ -40,6 +49,29 @@ class ChangelogTests(unittest.TestCase):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_dry_run_uses_a_separate_draft_and_never_publishes(self) -> None:
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            tag = f"{TAG}-dry-run.123"
+            output = root / "output"
+            env = {"DRY_RUN": "true", "GITHUB_RUN_ID": "123", "GITHUB_OUTPUT": str(output)}
+            with patch.dict(os.environ, env):
+                release_lints.prepare(root / "plan", "1.2.3", NIGHTLY)
+            self.assertIn(f"tag={tag}", output.read_text().splitlines())
+            self.assertFalse((root / "plan/CHANGELOG.md").exists())
+
+            gh = root / "gh"
+            _ = gh.write_text('#!/bin/sh\necho "$@"\n[ "$2" != view ]\n')
+            gh.chmod(0o755)
+            commands = subprocess.check_output(
+                ["bash", ".github/scripts/publish-lint-release.sh"],
+                env={**env, "TAG": tag, "GITHUB_SHA": "abc123", "RUNNER_TEMP": temp, "PATH": f"{temp}:/usr/bin:/bin"},
+                text=True,
+            ).splitlines()
+            self.assertEqual(len(commands), 2)
+            self.assertIn(f"release create {tag} --target abc123 --draft", commands[0])
+            self.assertIn(f"release upload {tag}", commands[1])
+
     def test_resolver_downloads_once_per_host_and_repairs_corrupt_cache(self) -> None:
         with TemporaryDirectory() as temp:
             root = Path(temp)
