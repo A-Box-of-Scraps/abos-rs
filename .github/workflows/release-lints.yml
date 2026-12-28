@@ -68,14 +68,14 @@ jobs:
         run: ./.github/scripts/install-lint-toolchain.sh
 
       - name: Install Dylint and Linux linker
-        if: matrix.runner != 'macos-15-intel' && matrix.runner != 'windows-11-arm'
+        if: matrix.host != 'x86_64-apple-darwin' && matrix.host != 'aarch64-pc-windows-msvc'
         uses: jdx/mise-action@v5
         with:
           install_args: cargo-dylint dylint-link ${{ runner.os == 'Linux' && 'mold' || '' }}
 
       # Dylint does not distribute prebuilt tools for these hosts.
       - name: Build native Dylint tools
-        if: matrix.runner == 'macos-15-intel' || matrix.runner == 'windows-11-arm'
+        if: matrix.host == 'x86_64-apple-darwin' || matrix.host == 'aarch64-pc-windows-msvc'
         env:
           CARGO_DYLINT: ${{ needs.prepare.outputs.cargo-dylint }}
           DYLINT_LINK: ${{ needs.prepare.outputs.dylint-link }}

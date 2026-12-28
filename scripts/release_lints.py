@@ -8,15 +8,17 @@ import sys
 import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
+from textwrap import dedent
 from typing import cast
 
 from scripts import abos_lints
 
 RUNNERS = {
+    # Keep both Linux builds on the same glibc baseline when ubuntu-latest moves.
     "x86_64-unknown-linux-gnu": "ubuntu-24.04",
     "aarch64-unknown-linux-gnu": "ubuntu-24.04-arm",
-    "x86_64-apple-darwin": "macos-15-intel",
-    "aarch64-apple-darwin": "macos-15",
+    "x86_64-apple-darwin": "macos-26-intel",
+    "aarch64-apple-darwin": "macos-26",
     "x86_64-pc-windows-msvc": "windows-2025",
     "aarch64-pc-windows-msvc": "windows-11-arm",
 }
@@ -78,13 +80,15 @@ def package(libraries: Path, assets: Path, tag: str, nightly: str) -> None:
 
     # Embed the release identity and trusted digests so cached runs need no GitHub request.
     source = Path(abos_lints.__file__).read_text(encoding="utf-8")
-    entry = f"""
+    entry = dedent(
+        """
 
-CHECKSUMS = {json.dumps(checksums, indent=4)}
+        CHECKSUMS = {checksums}
 
-if __name__ == "__main__":
-    main({tag!r}, CHECKSUMS)
-"""
+        if __name__ == "__main__":
+            main({tag!r}, CHECKSUMS)
+        """
+    ).format(checksums=json.dumps(checksums, indent=4), tag=tag)
     _ = (assets / "abos-lints.py").write_text(source + entry, encoding="utf-8")
     sums = "".join(f"{abos_lints.digest(path)}  {path.name}\n" for path in sorted(assets.iterdir()))
     _ = (assets / "SHA256SUMS").write_text(sums, encoding="utf-8")
