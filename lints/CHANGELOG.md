@@ -3,3 +3,13 @@
 # Changelog
 
 ## [Unreleased]
+
+### Added
+
+- Distribute prebuilt Dylint rules for Linux, macOS and Windows on x86_64 and ARM64, with a Python resolver that
+  verifies and caches the matching library.
+
+### Changed
+
+- Rename the Cargo package to `abos-rust-lint-rules`. The library and its `abos_rust_rules` configuration key are
+  unchanged.

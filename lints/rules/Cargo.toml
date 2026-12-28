@@ -1,6 +1,6 @@
 [package]
-name = "abos-rust-rules"
-version = "0.1.0"
+name = "abos-rust-lint-rules"
+version = "0.2.0"
 edition.workspace = true
 license.workspace = true
 publish = false
@@ -15,6 +15,8 @@ rustc_private = true
 workspace = true
 
 [lib]
+# Keep the Dylint library name stable across package renames.
+name = "abos_rust_rules"
 crate-type = ["cdylib"]
 # The UI tests exercise the loaded plugin, not a separate libtest binary.
 test = false
