@@ -54,7 +54,7 @@ rule. Use `-D` instead of `-W` to make violations errors, or replace `no_magic_n
 
 ## Dylint Lints
 
-Browse the [rule reference](rules/docs/README.md) for examples and configuration options.
+Browse the [table of contents](rules/docs/README.md) for examples and configuration options.
 
 ## Changelog
 
